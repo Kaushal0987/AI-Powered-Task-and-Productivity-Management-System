@@ -1,6 +1,6 @@
 # AI-Powered Task & Productivity Management System
 
-This project will help users organize tasks, track progress, and generate task descriptions or actionable steps. The current development foundation connects a React frontend, an Express API, and MongoDB. The [development plan](DEVELOPMENT_PLAN.md) covers accounts, task management, progress tracking, and AI suggestions.
+This project will help users organize tasks, track progress, and generate task descriptions or actionable steps. The current development foundation connects a React frontend, an Express API, and MongoDB.
 
 ## Prerequisites
 
