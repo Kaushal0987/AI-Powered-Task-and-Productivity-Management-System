@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import TaskProgress from './TaskProgress.jsx'
+import TaskSuggestions from './TaskSuggestions.jsx'
 import './tasks.css'
 
 const statusLabels = { todo: 'To do', in_progress: 'In progress', done: 'Done' }
@@ -9,6 +11,7 @@ const defaultQuery = { page: 1, q: '', status: '', priority: '', category: '', s
 function TaskForm({ editing, pending, setPending, deleting, onSaved, onCancel }) {
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  const [draftVersion, setDraftVersion] = useState(0)
   const titleInput = useRef(null)
 
   useEffect(() => {
@@ -48,6 +51,7 @@ function TaskForm({ editing, pending, setPending, deleting, onSaved, onCancel })
       }
 
       form.reset()
+      setDraftVersion(value => value + 1)
       onSaved(editing ? 'Task updated.' : 'Task created.')
     } catch {
       setError('Unable to save the task. Try again.')
@@ -69,6 +73,7 @@ function TaskForm({ editing, pending, setPending, deleting, onSaved, onCancel })
             <span>Description</span>
             <textarea name="description" defaultValue={editing?.description} rows={3} maxLength={4000} />
           </label>
+          <TaskSuggestions key={draftVersion} />
           <div className="task-form-row">
             <label className="field">
               <span>Priority</span>
@@ -223,6 +228,7 @@ export default function TaskWorkspace() {
   const [categories, setCategories] = useState([])
   const [categoriesError, setCategoriesError] = useState(false)
   const [categoryRevision, setCategoryRevision] = useState(0)
+  const [taskRevision, setTaskRevision] = useState(0)
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
@@ -280,7 +286,7 @@ export default function TaskWorkspace() {
 
     loadCategories()
     return () => controller.abort()
-  }, [navigate, categoryRevision])
+  }, [navigate, categoryRevision, taskRevision])
 
   async function deleteTask(task) {
     if (!window.confirm(`Delete “${task.title}”?`)) return
@@ -301,7 +307,7 @@ export default function TaskWorkspace() {
       if (editing?.id === task.id) setEditing(null)
       const lastTaskOnPage = result.data.tasks.length === 1
       setQuery(current => ({ ...current, page: lastTaskOnPage ? Math.max(1, current.page - 1) : current.page }))
-      setCategoryRevision(value => value + 1)
+      setTaskRevision(value => value + 1)
       setNotice(response.ok ? { success: 'Task deleted.' } : { error: 'This task is no longer available.' })
     } catch {
       setNotice({ error: 'Unable to delete the task. Try again.' })
@@ -312,11 +318,12 @@ export default function TaskWorkspace() {
 
   return (
     <div className="task-workspace">
+      <TaskProgress revision={taskRevision} />
       <TaskForm key={editing?.id ?? 'new'} editing={editing} pending={saving} setPending={setSaving}
         deleting={Boolean(deletingId)} onCancel={() => setEditing(null)} onSaved={message => {
           setEditing(null)
           setQuery(current => ({ ...current, page: 1 }))
-          setCategoryRevision(value => value + 1)
+          setTaskRevision(value => value + 1)
           setNotice({ success: message })
         }} />
       <section className="task-panel" aria-labelledby="task-list-title">

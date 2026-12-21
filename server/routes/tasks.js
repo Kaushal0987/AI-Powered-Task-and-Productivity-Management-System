@@ -120,6 +120,53 @@ router.get('/categories', async (request, response) => {
   return response.json({ categories });
 });
 
+router.get('/stats', async (request, response) => {
+  const date = new Intl.DateTimeFormat('en', {
+    timeZone: request.user.timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const { year, month, day } = Object.fromEntries(
+    date.formatToParts().map(({ type, value }) => [type, value]),
+  );
+  const today = `${year}-${month}-${day}`;
+  const statusCounts = await Task.aggregate([
+    { $match: { owner: request.user._id } },
+    {
+      $group: {
+        _id: '$status',
+        count: { $sum: 1 },
+        pastDue: {
+          $sum: {
+            $cond: [
+              { $and: [{ $gt: ['$dueDate', ''] }, { $lt: ['$dueDate', today] }] },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    },
+  ]);
+
+  const byStatus = { todo: 0, in_progress: 0, done: 0 };
+  let total = 0;
+  let overdue = 0;
+  for (const { _id: status, count, pastDue } of statusCounts) {
+    total += count;
+    if (Object.hasOwn(byStatus, status)) byStatus[status] = count;
+    if (status === 'todo' || status === 'in_progress') overdue += pastDue;
+  }
+
+  return response.json({
+    total,
+    byStatus,
+    overdue,
+    completionPercentage: total ? Math.round((byStatus.done / total) * 100) : 0,
+  });
+});
+
 function validateTaskFields(request, response, next) {
   if (!request.body || Array.isArray(request.body)) {
     return response.status(400).json({ message: 'Send the task as a JSON object.' });
