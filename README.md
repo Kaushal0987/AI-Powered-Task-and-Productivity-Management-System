@@ -1,6 +1,6 @@
 # AI-Powered Task & Productivity Management System
 
-This project will help users organize tasks, track progress, and generate task descriptions or actionable steps. The current version supports registration, sign-in, and a private dashboard through a React frontend, an Express API, and MongoDB.
+This project will help users organize tasks, track progress, and generate task descriptions or actionable steps. The current version supports registration, sign-in, and creating, viewing, editing, and deleting tasks on a private dashboard.
 
 ## Prerequisites
 
@@ -59,6 +59,22 @@ Open the Vite home page and register with an email address, a password of 15 to 
 | `POST /api/auth/logout` | Delete the session and clear its cookie |
 
 Send `X-CSRF-Protection: 1` with login and logout requests. The frontend supplies this header. The session cookie requires HTTPS in production. For deployment behind an HTTPS reverse proxy, configure Express to trust that proxy.
+
+## Task API
+
+Task endpoints require a signed-in session. The server assigns new tasks to the signed-in user and scopes all queries and changes to that account.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/tasks` | Create a task and return HTTP 201. Send `X-CSRF-Protection: 1` and a JSON body with a `title`. |
+| `GET /api/tasks?page=1&limit=20` | List tasks in most recently updated order. The response includes `tasks` and `pagination` with `page`, `limit`, and `hasNext`. |
+| `GET /api/tasks/categories` | List the categories used by the signed-in user's tasks. |
+| `PATCH /api/tasks/:id` | Update selected fields on an owned task. Send `X-CSRF-Protection: 1` and at least one editable field. |
+| `DELETE /api/tasks/:id` | Delete an owned task and return HTTP 204. Send `X-CSRF-Protection: 1`. |
+
+Editable fields are `title`, `description`, `category`, `dueDate` in `YYYY-MM-DD` format or `null`, `priority` (`low`, `medium`, or `high`), and `status` (`todo`, `in_progress`, or `done`). New tasks default to `medium` and `todo`. The dashboard asks for confirmation before deleting a task.
+
+Combine the `q`, `status`, `priority`, and `category` query parameters to narrow the task list. Each search term must match some text in the title or description, regardless of capitalization or word order. In the dashboard, use **Search** to apply what you typed. Category filtering matches the whole label case-insensitively. Sort with `sort=updatedAt`, `sort=dueDate`, or `sort=priority` and `order=asc` or `order=desc`. Tasks without deadlines appear last in either due-date order.
 
 ## Configuration
 

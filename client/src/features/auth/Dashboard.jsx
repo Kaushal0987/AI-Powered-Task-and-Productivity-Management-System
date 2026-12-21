@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import TaskWorkspace from '../tasks/TaskWorkspace.jsx'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -50,6 +51,27 @@ export default function Dashboard() {
 
   if (session.status === 'signedOut') return <Navigate to="/login" replace />
 
+  if (session.status === 'ready') {
+    return (
+      <main className="dashboard">
+        <header className="dashboard-header">
+          <div>
+            <p className="product-name">Task &amp; Productivity</p>
+            <h1>Dashboard</h1>
+            <p className="hint">{session.user.email} · {session.user.timeZone}</p>
+          </div>
+          <div className="dashboard-account">
+            <button className="secondary-button" type="button" disabled={signingOut} onClick={signOut}>
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+            {logoutError && <p className="feedback failure" role="alert">{logoutError}</p>}
+          </div>
+        </header>
+        <TaskWorkspace />
+      </main>
+    )
+  }
+
   return (
     <main className="registration">
       <section className="registration-card" aria-labelledby="dashboard-title">
@@ -63,16 +85,6 @@ export default function Dashboard() {
               setSession({ status: 'loading' })
               setAttempt(value => value + 1)
             }}>Retry</button>
-          </div>
-        )}
-        {session.status === 'ready' && (
-          <div className="account-actions">
-            <p className="feedback success">Signed in as <strong>{session.user.email}</strong></p>
-            <p className="hint">Time zone: {session.user.timeZone}</p>
-            {logoutError && <p className="feedback failure" role="alert">{logoutError}</p>}
-            <button className="submit-button" type="button" disabled={signingOut} onClick={signOut}>
-              {signingOut ? 'Signing out…' : 'Sign out'}
-            </button>
           </div>
         )}
       </section>

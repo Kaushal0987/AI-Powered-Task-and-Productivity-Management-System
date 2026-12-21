@@ -2,6 +2,7 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const isEmail = require('validator/lib/isEmail');
 const User = require('../models/User');
+const requireUser = require('../middleware/requireUser');
 const { hashPassword, verifyPassword } = require('../services/passwords');
 const { COOKIE_OPTIONS, SESSION_COOKIE, requireSessionRequestHeader } = require('../middleware/session');
 
@@ -102,11 +103,8 @@ router.post('/login', requireSessionRequestHeader, loginLimit, readJson, async (
   return response.json({ user: profile(user) });
 });
 
-router.get('/me', async (request, response) => {
-  const userId = request.session.userId;
-  const user = userId ? await User.findById(userId) : null;
-  if (!user) return response.status(401).json({ message: 'Please sign in.' });
-  return response.json({ user: profile(user) });
+router.get('/me', requireUser, (request, response) => {
+  return response.json({ user: profile(request.user) });
 });
 
 router.post('/logout', requireSessionRequestHeader, async (request, response) => {

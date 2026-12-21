@@ -1,8 +1,10 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const User = require('./models/User');
+const Task = require('./models/Task');
 const { createSessionMiddleware } = require('./middleware/session');
 const authRouter = require('./routes/auth');
+const tasksRouter = require('./routes/tasks');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -33,11 +35,12 @@ async function start() {
   }
 
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
-  await User.init();
+  await Promise.all([User.init(), Task.init()]);
   console.log(`Connected to MongoDB database: ${mongoose.connection.name}`);
 
   app.use(createSessionMiddleware(mongoose.connection.getClient(), mongoose.connection.name, sessionSecret));
   app.use('/api/auth', authRouter);
+  app.use('/api/tasks', tasksRouter);
 
   const server = app.listen(port, () => {
     console.log(`Express server listening at http://localhost:${port}`);
