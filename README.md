@@ -2,6 +2,13 @@
 
 This project helps users organize tasks, track progress, and generate task descriptions or actionable steps. The app supports registration, sign-in, and task management on a private dashboard.
 
+## Architecture
+
+- **React and Vite** power the interface in `client/`. React Router handles account pages and the dashboard. In development, Vite proxies `/api` to Express so the browser uses one origin for the UI and API and can send the session cookie on the same request paths used by the app.
+- **Node.js and Express** handle authentication, validation, task CRUD, filtering, and progress statistics in `server/`. Task queries use the signed-in user's ID, and the API assigns ownership when it creates a task.
+- **MongoDB and Mongoose** store users and their tasks. Express stores sessions in MongoDB and gives the browser an HTTP-only cookie containing a session ID. Keeping sessions on the server lets logout invalidate the stored session and lets a valid session survive an Express restart with the same signing secret.
+- **LiteRouter** generates suggestions through Express, which keeps the API key on the server. Mock mode lets you test both AI actions without a key or a provider call. Suggestions remain editable in the form until you save the task.
+
 ## Prerequisites
 
 - Node.js 24 and npm
@@ -16,7 +23,7 @@ From the project root in PowerShell, run:
 ```powershell
 Set-Location .\server
 npm.cmd ci
-Copy-Item .env.example .env
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 ```
 
 Copy the environment file on first setup. If you already have a `server/.env` file, keep using it. Generate a session secret once and put the output on the `SESSION_SECRET=` line in that file.
@@ -46,6 +53,8 @@ Open the local URL Vite prints. It usually uses port `5173`.
 ## Verify the connection
 
 Open `/api/health` on the Vite URL, for example `http://localhost:5173/api/health`. Vite forwards the request to Express. Express returns HTTP 200 and `{"status":"ok"}` while Mongoose is connected. It returns HTTP 503 and `{"status":"unavailable"}` if the database connection is lost.
+
+For a first-run smoke test, leave `LITEROUTER_API_KEY` blank. Register and sign in, create a task, apply a mock suggestion, then edit, search for, and delete the task. Sign out and revisit `/dashboard` to confirm it sends you back to sign-in.
 
 ## Use an account
 
