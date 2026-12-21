@@ -1,5 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const User = require('./models/User');
+const { createSessionMiddleware } = require('./middleware/session');
+const authRouter = require('./routes/auth');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -20,13 +23,21 @@ app.get('/api/health', (request, response) => {
 
 async function start() {
   const mongoUri = process.env.MONGODB_URI;
+  const sessionSecret = process.env.SESSION_SECRET;
 
   if (!mongoUri) {
     throw new Error('Set MONGODB_URI in server/.env');
   }
+  if (!sessionSecret || sessionSecret.length < 32) {
+    throw new Error('Set SESSION_SECRET in server/.env to a random value of at least 32 characters');
+  }
 
   await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+  await User.init();
   console.log(`Connected to MongoDB database: ${mongoose.connection.name}`);
+
+  app.use(createSessionMiddleware(mongoose.connection.getClient(), mongoose.connection.name, sessionSecret));
+  app.use('/api/auth', authRouter);
 
   const server = app.listen(port, () => {
     console.log(`Express server listening at http://localhost:${port}`);
@@ -39,7 +50,8 @@ async function start() {
   });
 }
 
-start().catch((error) => {
+start().catch(async (error) => {
   console.error(`Server startup failed: ${error.message}`);
   process.exitCode = 1;
+  await mongoose.disconnect();
 });
