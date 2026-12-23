@@ -2,6 +2,8 @@
 
 This project helps users organize tasks, track progress, and generate task descriptions or actionable steps. The app supports registration, sign-in, and task management on a private dashboard.
 
+[SyncSaS Technologies on GitHub](https://github.com/SyncSasTechnologies)
+
 ## Architecture
 
 - **React and Vite** power the interface in `client/`. React Router handles account pages and the dashboard. In development, Vite proxies `/api` to Express so the browser uses one origin for the UI and API and can send the session cookie on the same request paths used by the app.
