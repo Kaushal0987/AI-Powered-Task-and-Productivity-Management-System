@@ -108,3 +108,21 @@ In the task form, enter a title and choose **Draft description** or **Break into
 | `API_PROXY_TARGET` | PowerShell environment before starting Vite | Optional proxy target. Defaults to `http://127.0.0.1:3000`. Set it if Express uses a different port. |
 
 Keep credentials in your local `server/.env`. Git ignores that file. Commit only the example with local defaults or placeholders.
+
+## Application screenshots
+
+### 1. Create an account
+
+![Registration form with email, password, and time zone fields](docs/screenshots/01-create-account.png)
+
+### 2. Sign in
+
+![Sign-in form with email and password fields](docs/screenshots/02-sign-in.png)
+
+### 3. Dashboard and task progress
+
+![Dashboard showing completion progress, overdue tasks, the task form, and search and filters](docs/screenshots/03-dashboard-and-progress.png)
+
+### 4. Preview an AI-generated task description
+
+![Task form showing a LiteRouter-generated draft with options to use the description or dismiss it](docs/screenshots/04-ai-description-preview.png)
